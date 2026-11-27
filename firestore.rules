@@ -47,6 +47,18 @@ service cloud.firestore {
       }
     }
     
+    // Colección de Certificaciones
+    match /certificaciones/{certId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Colección de Categorías de Certificaciones
+    match /categorias_certificaciones/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Denegar cualquier otro acceso por defecto
     match /{document=**} {
       allow read, write: if isAdmin();

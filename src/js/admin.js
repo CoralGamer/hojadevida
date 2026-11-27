@@ -10,8 +10,10 @@ const logoutBtn = document.getElementById('logoutBtn');
 // Tabs
 const tabCreate = document.getElementById('tabCreate');
 const tabModerate = document.getElementById('tabModerate');
+const tabCerts = document.getElementById('tabCerts');
 const sectionCreate = document.getElementById('sectionCreate');
 const sectionModerate = document.getElementById('sectionModerate');
+const sectionCerts = document.getElementById('sectionCerts');
 
 // Form Elements
 const createPostForm = document.getElementById('createPostForm');
@@ -30,6 +32,17 @@ const cancelEditBtn = document.getElementById('cancelEditBtn');
 const publishIcon = document.getElementById('publishIcon');
 const clientAnonymous = document.getElementById('clientAnonymous');
 const clientFields = document.getElementById('clientInfoFields');
+
+// Certifications & Categories Elements
+const createCategoryForm = document.getElementById('createCategoryForm');
+const categoriesTableBody = document.getElementById('categoriesTableBody');
+const certCategory = document.getElementById('certCategory');
+const createCertForm = document.getElementById('createCertForm');
+const certsTableBody = document.getElementById('certsTableBody');
+const editingCertId = document.getElementById('editingCertId');
+const certFormTitle = document.getElementById('certFormTitle');
+const saveCertBtn = document.getElementById('saveCertBtn');
+const cancelCertEditBtn = document.getElementById('cancelCertEditBtn');
 
 // State
 let imageInputsCount = 0;
@@ -67,8 +80,12 @@ tabCreate.addEventListener('click', () => {
     tabCreate.classList.remove('border-transparent', 'text-gray-500');
     tabModerate.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
     tabModerate.classList.add('border-transparent', 'text-gray-500');
+    tabCerts.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
+    tabCerts.classList.add('border-transparent', 'text-gray-500');
+    
     sectionCreate.classList.remove('hidden');
     sectionModerate.classList.add('hidden');
+    sectionCerts.classList.add('hidden');
 });
 
 tabModerate.addEventListener('click', () => {
@@ -76,9 +93,28 @@ tabModerate.addEventListener('click', () => {
     tabModerate.classList.remove('border-transparent', 'text-gray-500');
     tabCreate.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
     tabCreate.classList.add('border-transparent', 'text-gray-500');
+    tabCerts.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
+    tabCerts.classList.add('border-transparent', 'text-gray-500');
+    
     sectionModerate.classList.remove('hidden');
     sectionCreate.classList.add('hidden');
+    sectionCerts.classList.add('hidden');
     loadPosts(); // Refresh on tab click
+});
+
+tabCerts.addEventListener('click', () => {
+    tabCerts.classList.add('border-[#1A73E8]', 'text-[#1A73E8]');
+    tabCerts.classList.remove('border-transparent', 'text-gray-500');
+    tabCreate.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
+    tabCreate.classList.add('border-transparent', 'text-gray-500');
+    tabModerate.classList.remove('border-[#1A73E8]', 'text-[#1A73E8]');
+    tabModerate.classList.add('border-transparent', 'text-gray-500');
+    
+    sectionCerts.classList.remove('hidden');
+    sectionCreate.classList.add('hidden');
+    sectionModerate.classList.add('hidden');
+    loadCategories();
+    loadCertifications();
 });
 
 // Toggle Client Fields
@@ -603,3 +639,270 @@ async function loadPostToForm(id) {
         alert("Error al cargar la publicación");
     }
 }
+
+// Local cache for categories
+let categoriesCache = {};
+
+// ==========================================
+// 6. CERTIFICATIONS & CATEGORIES MANAGEMENT
+// ==========================================
+
+// --- A. CATEGORIES ---
+
+// Load Categories
+async function loadCategories() {
+    try {
+        const q = query(collection(db, "categorias_certificaciones"), orderBy("orden", "asc"));
+        const querySnapshot = await getDocs(q);
+        
+        categoriesTableBody.innerHTML = '';
+        certCategory.innerHTML = '<option value="" disabled selected>Selecciona una categoría</option>';
+        categoriesCache = {};
+        
+        if (querySnapshot.empty) {
+            categoriesTableBody.innerHTML = `<tr><td colspan="3" class="px-3 py-4 text-center text-gray-400">No hay categorías.</td></tr>`;
+            return;
+        }
+
+        querySnapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const id = docSnap.id;
+            categoriesCache[id] = data.nombre;
+
+            // Add to dropdown select
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = data.nombre;
+            certCategory.appendChild(option);
+
+            // Add to table
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors';
+            tr.innerHTML = `
+                <td class="px-3 py-2 font-mono">${data.orden || 0}</td>
+                <td class="px-3 py-2 font-medium">${data.nombre}</td>
+                <td class="px-3 py-2 text-right">
+                    <button data-id="${id}" class="delete-cat-btn text-red-600 hover:text-red-900 bg-red-50 px-2 py-1 rounded transition-colors font-bold text-[10px]">Eliminar</button>
+                </td>
+            `;
+            categoriesTableBody.appendChild(tr);
+        });
+
+        // Add event listeners for delete buttons
+        document.querySelectorAll('.delete-cat-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const id = e.currentTarget.getAttribute('data-id');
+                if (confirm(`¿Seguro que quieres eliminar la categoría "${categoriesCache[id]}"? Las certificaciones asociadas quedarán sin categoría.`)) {
+                    try {
+                        await deleteDoc(doc(db, "categorias_certificaciones", id));
+                        loadCategories();
+                        // Also refresh certifications to reflect changes
+                        loadCertifications();
+                    } catch (error) {
+                        console.error("Error deleting category:", error);
+                        alert("Error al eliminar la categoría");
+                    }
+                }
+            });
+        });
+
+    } catch (error) {
+        console.error("Error loading categories:", error);
+        categoriesTableBody.innerHTML = `<tr><td colspan="3" class="px-3 py-4 text-center text-red-500">Error al cargar categorías.</td></tr>`;
+    }
+}
+
+// Create Category Form Submission
+createCategoryForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById('catName');
+    const orderInput = document.getElementById('catOrder');
+    
+    const name = nameInput.value.trim();
+    const order = parseInt(orderInput.value) || 0;
+
+    try {
+        await addDoc(collection(db, "categorias_certificaciones"), {
+            nombre: name,
+            orden: order,
+            fechaCreacion: serverTimestamp()
+        });
+        
+        nameInput.value = '';
+        orderInput.value = '0';
+        
+        loadCategories();
+    } catch (error) {
+        console.error("Error saving category:", error);
+        alert(`Error al guardar categoría: ${error.message}`);
+    }
+});
+
+
+// --- B. CERTIFICATIONS ---
+
+// Load Certifications
+async function loadCertifications() {
+    try {
+        const q = query(collection(db, "certificaciones"), orderBy("orden", "asc"));
+        const querySnapshot = await getDocs(q);
+        
+        certsTableBody.innerHTML = '';
+        
+        if (querySnapshot.empty) {
+            certsTableBody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-gray-400">No hay certificaciones o cursos creados aún.</td></tr>`;
+            return;
+        }
+
+        querySnapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const id = docSnap.id;
+            const categoryName = categoriesCache[data.categoriaId] || "Sin Categoría (Eliminada)";
+            const styleLabel = data.tipo === 'pildora' ? 'Píldora' : 'Tarjeta';
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors';
+            tr.innerHTML = `
+                <td class="px-4 py-3 font-semibold text-gray-600">${categoryName}</td>
+                <td class="px-4 py-3 font-medium text-gray-900 flex items-center gap-1.5">
+                    ${data.emoji ? `<span>${data.emoji}</span>` : ''}
+                    <span>${data.titulo}</span>
+                </td>
+                <td class="px-4 py-3 text-gray-500">${data.institucion} (${data.fecha})</td>
+                <td class="px-4 py-3">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${data.tipo === 'pildora' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">
+                        ${styleLabel}
+                    </span>
+                </td>
+                <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                    <button data-id="${id}" class="edit-cert-btn text-blue-600 hover:text-blue-900 bg-blue-50 px-2.5 py-1 rounded transition-colors font-bold text-[10px]">Editar</button>
+                    <button data-id="${id}" class="delete-cert-btn text-red-600 hover:text-red-900 bg-red-50 px-2.5 py-1 rounded transition-colors font-bold text-[10px]">Eliminar</button>
+                </td>
+            `;
+            certsTableBody.appendChild(tr);
+        });
+
+        // Add Edit Event Listeners
+        document.querySelectorAll('.edit-cert-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const id = e.currentTarget.getAttribute('data-id');
+                loadCertToForm(id);
+            });
+        });
+
+        // Add Delete Event Listeners
+        document.querySelectorAll('.delete-cert-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const id = e.currentTarget.getAttribute('data-id');
+                if (confirm("¿Seguro que quieres eliminar esta certificación?")) {
+                    try {
+                        await deleteDoc(doc(db, "certificaciones", id));
+                        loadCertifications();
+                    } catch (error) {
+                        console.error("Error deleting certification:", error);
+                        alert("Error al eliminar la certificación");
+                    }
+                }
+            });
+        });
+
+    } catch (error) {
+        console.error("Error loading certifications:", error);
+        certsTableBody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-red-500">Error al cargar certificaciones.</td></tr>`;
+    }
+}
+
+// Load individual cert details into the form for editing
+async function loadCertToForm(id) {
+    try {
+        const docSnap = await getDoc(doc(db, "certificaciones", id));
+        if (!docSnap.exists()) return;
+        
+        const data = docSnap.data();
+        
+        editingCertId.value = id;
+        certFormTitle.textContent = "Editar Certificación / Curso";
+        saveCertBtn.textContent = "ACTUALIZAR CERTIFICACIÓN";
+        cancelCertEditBtn.classList.remove('hidden');
+        
+        document.getElementById('certTitle').value = data.titulo || "";
+        document.getElementById('certInstitution').value = data.institucion || "";
+        document.getElementById('certDate').value = data.fecha || "";
+        document.getElementById('certCategory').value = data.categoriaId || "";
+        document.getElementById('certStatus').value = data.estado || "";
+        document.getElementById('certLink').value = data.enlace || "";
+        document.getElementById('certEmoji').value = data.emoji || "";
+        document.getElementById('certLogoUrl').value = data.logoUrl || "";
+        document.getElementById('certDescription').value = data.descripcion || "";
+        document.getElementById('certStyle').value = data.tipo || "tarjeta";
+        document.getElementById('certOrder').value = data.orden || 0;
+        
+        // Scroll to form
+        document.getElementById('createCertForm').scrollIntoView({ behavior: 'smooth' });
+    } catch (error) {
+        console.error("Error loading cert to form:", error);
+        alert("Error al cargar datos para edición.");
+    }
+}
+
+// Reset Cert Form
+function resetCertForm() {
+    createCertForm.reset();
+    editingCertId.value = "";
+    certFormTitle.textContent = "Nueva Certificación o Curso";
+    saveCertBtn.textContent = "GUARDAR CERTIFICACIÓN";
+    cancelCertEditBtn.classList.add('hidden');
+    document.getElementById('certLogoUrl').value = "";
+    document.getElementById('certDescription').value = "";
+}
+
+cancelCertEditBtn.addEventListener('click', resetCertForm);
+
+// Submit Cert Form
+createCertForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const isEditing = editingCertId.value !== "";
+    const title = document.getElementById('certTitle').value.trim();
+    const institution = document.getElementById('certInstitution').value.trim();
+    const dateVal = document.getElementById('certDate').value.trim();
+    const categoryId = document.getElementById('certCategory').value;
+    const status = document.getElementById('certStatus').value.trim();
+    const link = document.getElementById('certLink').value.trim();
+    const emoji = document.getElementById('certEmoji').value.trim();
+    const logoUrl = document.getElementById('certLogoUrl').value.trim();
+    const descripcion = document.getElementById('certDescription').value.trim();
+    const styleType = document.getElementById('certStyle').value;
+    const orderVal = parseInt(document.getElementById('certOrder').value) || 0;
+    
+    const certData = {
+        titulo: title,
+        institucion: institution,
+        fecha: dateVal,
+        categoriaId: categoryId,
+        estado: status,
+        enlace: link,
+        emoji: emoji,
+        logoUrl: logoUrl,
+        descripcion: descripcion,
+        tipo: styleType,
+        orden: orderVal,
+        fechaCreacion: serverTimestamp()
+    };
+    
+    try {
+        if (isEditing) {
+            await updateDoc(doc(db, "certificaciones", editingCertId.value), certData);
+            alert("¡Certificación actualizada con éxito!");
+        } else {
+            await addDoc(collection(db, "certificaciones"), certData);
+            alert("¡Certificación creada con éxito!");
+        }
+        
+        resetCertForm();
+        loadCertifications();
+    } catch (error) {
+        console.error("Error saving certification:", error);
+        alert(`Error al guardar la certificación: ${error.message}`);
+    }
+});

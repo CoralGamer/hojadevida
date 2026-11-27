@@ -42,14 +42,18 @@
         
         <!-- Tabs -->
         <div class="mb-8 border-b border-gray-200">
-            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-                <button id="tabCreate" class="tab-btn active w-1/2 md:w-auto text-center border-b-2 border-[#1A73E8] py-4 px-1 text-sm font-bold text-[#1A73E8] flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            <nav class="-mb-px flex space-x-4 md:space-x-8" aria-label="Tabs">
+                <button id="tabCreate" class="tab-btn active w-1/3 md:w-auto text-center border-b-2 border-[#1A73E8] py-4 px-1 text-[11px] md:text-sm font-bold text-[#1A73E8] flex items-center justify-center gap-1 md:gap-2">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     Nuevo Post
                 </button>
-                <button id="tabModerate" class="tab-btn w-1/2 md:w-auto text-center border-b-2 border-transparent py-4 px-1 text-sm font-bold text-gray-500 hover:text-gray-700 hover:border-gray-300 flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <button id="tabModerate" class="tab-btn w-1/3 md:w-auto text-center border-b-2 border-transparent py-4 px-1 text-[11px] md:text-sm font-bold text-gray-500 hover:text-gray-700 hover:border-gray-300 flex items-center justify-center gap-1 md:gap-2">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Moderación
+                </button>
+                <button id="tabCerts" class="tab-btn w-1/3 md:w-auto text-center border-b-2 border-transparent py-4 px-1 text-[11px] md:text-sm font-bold text-gray-500 hover:text-gray-700 hover:border-gray-300 flex items-center justify-center gap-1 md:gap-2">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path></svg>
+                    Certificaciones
                 </button>
             </nav>
         </div>
@@ -455,6 +459,190 @@
                     <div class="text-center py-8 text-gray-500 text-sm">Cargando comentarios...</div>
                 </div>
            </div>
+        </section>
+
+        <!-- Certifications Section -->
+        <section id="sectionCerts" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Columna Categorías (Creación y listado) -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h2 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">A</span>
+                            Categorías
+                        </h2>
+                        
+                        <form id="createCategoryForm" class="space-y-4">
+                            <div>
+                                <label for="catName" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nombre de Categoría</label>
+                                <input type="text" id="catName" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. Formación Principal">
+                            </div>
+                            
+                            <div>
+                                <label for="catOrder" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Orden de Visualización</label>
+                                <input type="number" id="catOrder" required value="0"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-gray-50 focus:bg-white text-sm">
+                                <p class="text-[10px] text-gray-500 mt-1">Números menores se muestran primero.</p>
+                            </div>
+                            
+                            <button type="submit" id="saveCatBtn"
+                                class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all">
+                                Crear Categoría
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabla/Lista de Categorías -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Categorías Existentes</h3>
+                        <div class="overflow-x-auto max-h-60 custom-scrollbar">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50 text-[10px] uppercase font-bold text-gray-500">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left">Orden</th>
+                                        <th class="px-3 py-2 text-left">Nombre</th>
+                                        <th class="px-3 py-2"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoriesTableBody" class="divide-y divide-gray-200 text-xs text-gray-700">
+                                    <tr>
+                                        <td colspan="3" class="px-3 py-4 text-center text-gray-400">Cargando categorías...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Certificaciones (Creación, Edición y listado) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h2 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs">B</span>
+                            <span id="certFormTitle">Nueva Certificación o Curso</span>
+                        </h2>
+                        
+                        <form id="createCertForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="hidden" id="editingCertId" value="">
+                            
+                            <div class="md:col-span-2">
+                                <label for="certTitle" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Título de la Certificación / Curso</label>
+                                <input type="text" id="certTitle" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. Tecnólogo en Producción Multimedia">
+                            </div>
+                            
+                            <div>
+                                <label for="certInstitution" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Institución / Emisor</label>
+                                <input type="text" id="certInstitution" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. SENA">
+                            </div>
+                            
+                            <div>
+                                <label for="certDate" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Fecha / Periodo</label>
+                                <input type="text" id="certDate" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. 2024 o Actualmente">
+                            </div>
+
+                            <div>
+                                <label for="certCategory" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Categoría</label>
+                                <select id="certCategory" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm">
+                                    <option value="" disabled selected>Selecciona una categoría</option>
+                                    <!-- Cargar dinámicamente -->
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="certStatus" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Estado (Opcional)</label>
+                                <input type="text" id="certStatus"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. En curso, Completado (o vacío)">
+                            </div>
+                            
+                            <div>
+                                <label for="certLink" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Enlace / URL de Credencial (Opcional)</label>
+                                <input type="url" id="certLink"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="https://ejemplo.com/credencial">
+                            </div>
+
+                            <div>
+                                <label for="certEmoji" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Icono Emoji (Opcional)</label>
+                                <input type="text" id="certEmoji" maxlength="5"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="Ej. 🎓, 💻, 🔒, 🎨 o 📜">
+                            </div>
+
+                            <div>
+                                <label for="certLogoUrl" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">URL del Logo (Opcional)</label>
+                                <input type="url" id="certLogoUrl"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm"
+                                    placeholder="https://ejemplo.com/logo.png">
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="certDescription" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Descripción / Habilidades Aprendidas (Opcional)</label>
+                                <textarea id="certDescription" rows="2"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm resize-y"
+                                    placeholder="Ej. Estudio de arquitectura de software, patrones de diseño, desarrollo nativo..."></textarea>
+                            </div>
+
+                            <div>
+                                <label for="certStyle" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Estilo de Visualización</label>
+                                <select id="certStyle" required
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm">
+                                    <option value="tarjeta" selected>Tarjeta (Bento Grid)</option>
+                                    <option value="pildora">Píldora / Etiqueta (Texto pequeño)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="certOrder" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Orden de Visualización</label>
+                                <input type="number" id="certOrder" required value="0"
+                                    class="block w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 focus:bg-white text-sm">
+                            </div>
+
+                            <div class="md:col-span-2 flex gap-3 mt-4">
+                                <button type="submit" id="saveCertBtn"
+                                    class="flex-1 flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-blue-500/20 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all">
+                                    GUARDAR CERTIFICACIÓN
+                                </button>
+                                <button type="button" id="cancelCertEditBtn" class="hidden py-3.5 px-4 text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-100 border border-gray-200 rounded-xl transition-all">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Listado de Certificaciones -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Certificaciones y Cursos Guardados</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50 text-[10px] uppercase font-bold text-gray-500">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">Categoría</th>
+                                        <th class="px-4 py-3 text-left">Título</th>
+                                        <th class="px-4 py-3 text-left">Institución</th>
+                                        <th class="px-4 py-3 text-left">Visualización</th>
+                                        <th class="px-4 py-3"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="certsTableBody" class="divide-y divide-gray-200 text-xs text-gray-700">
+                                    <tr>
+                                        <td colspan="5" class="px-4 py-4 text-center text-gray-400">Cargando certificaciones...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
     </div>
